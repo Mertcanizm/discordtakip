@@ -1,0 +1,30 @@
+name: Discord Phoenix Surum Takibi
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Surumu Kontrol Et ve Bildirim Gonder
+        run: |
+          URL="https://discord.com"
+          YENI_SURUM=$(curl -s "$URL" | jq -r '.full.host_version | join(".")')
+          ESKI_SURUM=$(cat son_surum.txt 2>/dev/null || echo "")
+
+          if [ -n "$YENI_SURUM" ] && [ "$YENI_SURUM" != "null" ] && [ "$YENI_SURUM" != "$ESKI_SURUM" ]; then
+            echo "$YENI_SURUM" > son_surum.txt
+            curl -d "Yeni Discord Phoenix surumu cikti: $YENI_SURUM" ntfy.sh/discordyenisurum
+            git config user.name "Bot"
+            git config user.email "bot@github.com"
+            git add son_surum.txt
+            git commit -m "Yeni surum: $YENI_SURUM"
+            git push
+          fi
