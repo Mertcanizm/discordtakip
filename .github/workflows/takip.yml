@@ -15,8 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Surumu Kontrol Et ve Bildirim Gonder
         run: |
-          URL="https://discord.com"
-          YENI_SURUM=$(curl -s "$URL" | jq -r '.full.host_version | join(".")')
+          DOMAIN="discord.com"
+          YOL="/api/updates/distributions/phoenix/manifests/latest?channel=stable&platform=win&arch=x64"
+          YENI_SURUM=$(curl -sL "https://${DOMAIN}${YOL}" | jq -r '.full.host_version | join(".")')
           ESKI_SURUM=$(cat son_surum.txt 2>/dev/null || echo "")
 
           if [ -n "$YENI_SURUM" ] && [ "$YENI_SURUM" != "null" ] && [ "$YENI_SURUM" != "$ESKI_SURUM" ]; then
